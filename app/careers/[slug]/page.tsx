@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Radio, Send } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Radio } from "lucide-react";
 import Header from "@/components/Header";
+import ApplyButton from "@/components/careers/ApplyButton";
 import JobDescription from "@/components/careers/JobDescription";
 import { getPublishedJobBySlug } from "@/lib/careers/queries";
 import { ORG, SITE_URL, absoluteUrl } from "@/lib/seo";
@@ -42,7 +43,11 @@ export default async function JobPage({ params }: PageProps) {
   const job = await getPublishedJobBySlug(slug);
   if (!job) notFound();
 
-  const applicationHref = job.applicationUrl || `mailto:${job.applicationEmail || "hiring@haemologix.in"}?subject=${encodeURIComponent(`Application: ${job.title}`)}`;
+  const application = {
+    title: job.title,
+    email: job.applicationEmail || "hiring@haemologix.in",
+    url: job.applicationUrl,
+  };
   const publishedLabel = job.publishedAt
     ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "long", year: "numeric" }).format(job.publishedAt)
     : "Open now";
@@ -98,9 +103,7 @@ export default async function JobPage({ params }: PageProps) {
               </div>
               <aside className={styles.jobSignal}>
                 <div><Radio aria-hidden="true" /><span>POSITION STATUS</span><strong>Accepting applications</strong></div>
-                <Link href={applicationHref} target={job.applicationUrl ? "_blank" : undefined} rel={job.applicationUrl ? "noreferrer" : undefined}>
-                  Apply for this role <ArrowUpRight aria-hidden="true" />
-                </Link>
+                <ApplyButton {...application} placement="hero" />
               </aside>
             </div>
           </div>
@@ -129,9 +132,7 @@ export default async function JobPage({ params }: PageProps) {
                 <div><dt><CalendarDays aria-hidden="true" />Published</dt><dd>{publishedLabel}</dd></div>
                 <div><dt><MapPin aria-hidden="true" />Based in</dt><dd>{job.location}</dd></div>
               </dl>
-              <Link href={applicationHref} target={job.applicationUrl ? "_blank" : undefined} rel={job.applicationUrl ? "noreferrer" : undefined}>
-                <Send aria-hidden="true" /> Apply now
-              </Link>
+              <ApplyButton {...application} placement="sidebar" />
             </aside>
           </div>
         </section>
